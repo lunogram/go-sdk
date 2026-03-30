@@ -296,23 +296,6 @@ lunogram.ExternalID{
 }
 ```
 
-## API reference
-
-| Method | Description |
-|---|---|
-| `UpsertUser` | Create or update a user profile |
-| `DeleteUser` | Delete a user |
-| `PostUserEvents` | Send user events |
-| `UpsertOrganization` | Create or update an organization |
-| `DeleteOrganization` | Delete an organization |
-| `AddOrganizationUser` | Add a user to an organization |
-| `RemoveOrganizationUser` | Remove a user from an organization |
-| `PostOrganizationEvents` | Send organization events |
-| `UpsertUserScheduled` | Create or update a user scheduled resource |
-| `DeleteUserScheduled` | Delete a user scheduled resource |
-| `UpsertOrganizationScheduled` | Create or update an organization scheduled resource |
-| `DeleteOrganizationScheduled` | Delete an organization scheduled resource |
-
 ## License
 
 See [LICENSE](LICENSE) for details.
