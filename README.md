@@ -1,5 +1,7 @@
 # Lunogram Go SDK
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/lunogram/go-sdk.svg)](https://pkg.go.dev/github.com/lunogram/go-sdk)
+
 Go client library for the [Lunogram](https://lunogram.io) Client API. Manage user profiles, organizations, events, and scheduled resources from any Go application.
 
 ## Installation
