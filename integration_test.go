@@ -16,7 +16,7 @@ import (
 // Required environment variables:
 //
 //	LUNOGRAM_API_KEY – project-scoped API key
-//	LUNOGRAM_API_URL – base URL of the Lunogram API (e.g. "https://console.lunogram.com")
+//	LUNOGRAM_API_URL – base URL of the Lunogram API (e.g. "https://lunogram.com")
 func testClient(t *testing.T) *lunogram.Client {
 	t.Helper()
 

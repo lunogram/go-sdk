@@ -2,7 +2,7 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/lunogram/go-sdk.svg)](https://pkg.go.dev/github.com/lunogram/go-sdk)
 
-Go client library for the [Lunogram](https://lunogram.io) Client API. Manage user profiles, organizations, events, and scheduled resources from any Go application.
+Go client library for the [Lunogram](https://lunogram.com) Client API. Manage user profiles, organizations, events, and scheduled resources from any Go application.
 
 ## Installation
 
@@ -50,7 +50,7 @@ func main() {
 
 ```go
 // Custom base URL (e.g. for self-hosted or staging environments)
-client := lunogram.NewClient(apiKey, lunogram.WithBaseURL("https://custom.lunogram.io"))
+client := lunogram.NewClient(apiKey, lunogram.WithBaseURL("https://outreach.internal"))
 
 // Custom HTTP client
 client := lunogram.NewClient(apiKey, lunogram.WithHTTPClient(&http.Client{

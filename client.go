@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	defaultBaseURL = "https://console.lunogram.com"
+	defaultBaseURL = "https://lunogram.com"
 	defaultTimeout = 30 * time.Second
 )
 
