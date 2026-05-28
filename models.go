@@ -95,6 +95,62 @@ type Event struct {
 	Data map[string]any `json:"data"`
 }
 
+// Channel identifies the delivery channel for inbox messages.
+type Channel string
+
+// InboxStatus filters inbox messages by status.
+type InboxStatus string
+
+const (
+	InboxStatusUnread   InboxStatus = "unread"
+	InboxStatusOpened   InboxStatus = "opened"
+	InboxStatusArchived InboxStatus = "archived"
+)
+
+// UserInboxQuery holds filters for querying user inbox messages.
+type UserInboxQuery struct {
+	Source        string
+	ExternalID    string
+	Status        *InboxStatus
+	Tags          []string
+	MessageSource *string
+	Priority      *int
+	Channel       Channel
+	Limit         *int
+	Offset        *int
+}
+
+// PostUserInboxMessagesRequest is the payload for creating inbox messages.
+type PostUserInboxMessagesRequest map[string]any
+
+// UserInboxMessageEvents is the payload for inbox message events.
+type UserInboxMessageEvents map[string]any
+
+// InboxMessageList is the response payload for inbox message queries.
+type InboxMessageList map[string]any
+
+// InboxCount is the response payload for inbox count queries.
+type InboxCount map[string]any
+
+// OrganizationInboxQuery holds filters for querying organization inbox messages.
+type OrganizationInboxQuery struct {
+	Source        string
+	ExternalID    string
+	Status        *InboxStatus
+	Tags          []string
+	MessageSource *string
+	Priority      *int
+	Channel       Channel
+	Limit         *int
+	Offset        *int
+}
+
+// PostOrganizationInboxMessagesRequest is the payload for creating organization inbox messages.
+type PostOrganizationInboxMessagesRequest map[string]any
+
+// OrganizationInboxMessageEvents is the payload for organization inbox message events.
+type OrganizationInboxMessageEvents map[string]any
+
 // UpsertOrganizationRequest creates or updates an organization.
 type UpsertOrganizationRequest struct {
 	Identifier []ExternalID   `json:"identifier"`
