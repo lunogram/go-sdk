@@ -120,17 +120,43 @@ type UserInboxQuery struct {
 	Offset        *int
 }
 
-// PostUserInboxMessagesRequest is the payload for creating inbox messages.
-type PostUserInboxMessagesRequest map[string]any
+// PostUserInboxMessagesRequest is the payload for creating user inbox messages.
+type PostUserInboxMessagesRequest struct {
+	Source     string           `json:"source"`
+	ExternalID string           `json:"external_id"`
+	Messages   []map[string]any `json:"messages"`
+}
 
-// UserInboxMessageEvents is the payload for inbox message events.
-type UserInboxMessageEvents map[string]any
+// UserInboxMessageEvents is the payload for marking user inbox messages as opened or archived.
+type UserInboxMessageEvents struct {
+	Source     string   `json:"source"`
+	ExternalID string   `json:"external_id"`
+	MessageIDs []string `json:"message_ids"`
+}
+
+// InboxMessage is a single inbox message as returned by the API.
+type InboxMessage struct {
+	ID        string         `json:"id"`
+	Data      map[string]any `json:"data"`
+	Status    InboxStatus    `json:"status"`
+	Channel   Channel        `json:"channel"`
+	Priority  int            `json:"priority"`
+	Tags      []string       `json:"tags"`
+	CreatedAt time.Time      `json:"created_at"`
+	UpdatedAt time.Time      `json:"updated_at"`
+}
 
 // InboxMessageList is the response payload for inbox message queries.
-type InboxMessageList map[string]any
+type InboxMessageList struct {
+	Data  []InboxMessage `json:"data"`
+	Total int            `json:"total"`
+}
 
 // InboxCount is the response payload for inbox count queries.
-type InboxCount map[string]any
+type InboxCount struct {
+	Unread int `json:"unread"`
+	Total  int `json:"total"`
+}
 
 // OrganizationInboxQuery holds filters for querying organization inbox messages.
 type OrganizationInboxQuery struct {
@@ -146,10 +172,18 @@ type OrganizationInboxQuery struct {
 }
 
 // PostOrganizationInboxMessagesRequest is the payload for creating organization inbox messages.
-type PostOrganizationInboxMessagesRequest map[string]any
+type PostOrganizationInboxMessagesRequest struct {
+	Source     string           `json:"source"`
+	ExternalID string           `json:"external_id"`
+	Messages   []map[string]any `json:"messages"`
+}
 
-// OrganizationInboxMessageEvents is the payload for organization inbox message events.
-type OrganizationInboxMessageEvents map[string]any
+// OrganizationInboxMessageEvents is the payload for marking organization inbox messages as opened or archived.
+type OrganizationInboxMessageEvents struct {
+	Source     string   `json:"source"`
+	ExternalID string   `json:"external_id"`
+	MessageIDs []string `json:"message_ids"`
+}
 
 // UpsertOrganizationRequest creates or updates an organization.
 type UpsertOrganizationRequest struct {
