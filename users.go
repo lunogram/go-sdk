@@ -10,7 +10,7 @@ import (
 // already exists, it is updated; otherwise a new user is created.
 func (c *Client) UpsertUser(ctx context.Context, req *UpsertUserRequest) (*User, error) {
 	var user User
-	if err := c.do(ctx, http.MethodPost, "/api/client/users", req, &user); err != nil {
+	if err := c.do(ctx, http.MethodPost, "/users", req, &user); err != nil {
 		return nil, err
 	}
 	return &user, nil
@@ -18,7 +18,7 @@ func (c *Client) UpsertUser(ctx context.Context, req *UpsertUserRequest) (*User,
 
 // DeleteUser deletes a user by their external identifier(s).
 func (c *Client) DeleteUser(ctx context.Context, req *DeleteUserRequest) error {
-	return c.do(ctx, http.MethodDelete, "/api/client/users", req, nil)
+	return c.do(ctx, http.MethodDelete, "/users", req, nil)
 }
 
 // PostUserEvents sends one or more events for users. Events are processed
@@ -26,5 +26,5 @@ func (c *Client) DeleteUser(ctx context.Context, req *DeleteUserRequest) error {
 //
 // Each event is handled independently: if one fails, others may still succeed.
 func (c *Client) PostUserEvents(ctx context.Context, events []Event) error {
-	return c.do(ctx, http.MethodPost, "/api/client/users/events", events, nil)
+	return c.do(ctx, http.MethodPost, "/users/events", events, nil)
 }
