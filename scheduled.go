@@ -10,7 +10,7 @@ import (
 // on the scheduled resource.
 func (c *Client) UpsertUserScheduled(ctx context.Context, req *UpsertUserScheduledRequest) (*ScheduledAccepted, error) {
 	var accepted ScheduledAccepted
-	if err := c.do(ctx, http.MethodPost, "/api/client/users/scheduled", req, &accepted); err != nil {
+	if err := c.do(ctx, http.MethodPost, "/users/scheduled", req, &accepted); err != nil {
 		return nil, err
 	}
 	return &accepted, nil
@@ -19,7 +19,7 @@ func (c *Client) UpsertUserScheduled(ctx context.Context, req *UpsertUserSchedul
 // DeleteUserScheduled deletes all scheduled instances for a user with
 // the given resource name. This cancels any pending journey entrance states.
 func (c *Client) DeleteUserScheduled(ctx context.Context, req *DeleteUserScheduledRequest) error {
-	return c.do(ctx, http.MethodDelete, "/api/client/users/scheduled", req, nil)
+	return c.do(ctx, http.MethodDelete, "/users/scheduled", req, nil)
 }
 
 // UpsertOrganizationScheduled creates or updates a scheduled resource for
@@ -27,7 +27,7 @@ func (c *Client) DeleteUserScheduled(ctx context.Context, req *DeleteUserSchedul
 // journeys that depend on the scheduled resource.
 func (c *Client) UpsertOrganizationScheduled(ctx context.Context, req *UpsertOrganizationScheduledRequest) (*ScheduledAccepted, error) {
 	var accepted ScheduledAccepted
-	if err := c.do(ctx, http.MethodPost, "/api/client/organizations/scheduled", req, &accepted); err != nil {
+	if err := c.do(ctx, http.MethodPost, "/organizations/scheduled", req, &accepted); err != nil {
 		return nil, err
 	}
 	return &accepted, nil
@@ -37,5 +37,5 @@ func (c *Client) UpsertOrganizationScheduled(ctx context.Context, req *UpsertOrg
 // organization with the given resource name. This cancels any pending
 // journey entrance states.
 func (c *Client) DeleteOrganizationScheduled(ctx context.Context, req *DeleteOrganizationScheduledRequest) error {
-	return c.do(ctx, http.MethodDelete, "/api/client/organizations/scheduled", req, nil)
+	return c.do(ctx, http.MethodDelete, "/organizations/scheduled", req, nil)
 }
