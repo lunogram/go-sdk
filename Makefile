@@ -25,6 +25,10 @@ $(BIN)/%: | $(BIN) ; $(info $(M) building $(@F)…)
 GOLANGCI_LINT = $(BIN)/golangci-lint
 
 # Targets
+.PHONY: generate
+generate: | ; $(info $(M) generating spec-driven types…) @ ## Regenerate gen/ from spec/client.yaml
+	$Q $(GO) generate ./...
+
 .PHONY: lint
 lint: | $(GOLANGCI_LINT) ; $(info $(M) running linters…) @ ## Run the project linters
 	$Q $(GOLANGCI_LINT) run --max-issues-per-linter 10 --timeout 5m
