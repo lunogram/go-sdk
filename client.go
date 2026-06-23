@@ -19,17 +19,15 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"regexp"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 const (
 	defaultBaseURL = "https://lunogram.com"
 	defaultTimeout = 30 * time.Second
 )
-
-// uuidPattern matches a canonical RFC 4122 UUID (e.g. a project ID).
-var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
 // Client communicates with the Lunogram Client API.
 type Client struct {
@@ -72,8 +70,8 @@ func NewClient(apiKey, projectID string, opts ...Option) (*Client, error) {
 	if projectID == "" {
 		return nil, fmt.Errorf("lunogram: projectID is required")
 	}
-	if !uuidPattern.MatchString(projectID) {
-		return nil, fmt.Errorf("lunogram: projectID %q is not a valid UUID", projectID)
+	if _, err := uuid.Parse(projectID); err != nil {
+		return nil, fmt.Errorf("lunogram: projectID %q is not a valid UUID: %w", projectID, err)
 	}
 
 	c := &Client{
