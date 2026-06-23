@@ -1,0 +1,11 @@
+# oapi-codegen configuration for the Lunogram Go SDK low-level layer.
+#
+# Generates Go types from the vendored OpenAPI spec (../spec/client.yaml). The
+# ToCamelCaseWithInitialisms normalizer yields idiomatic Go names (ID,
+# ExternalID, ProjectID) matching the SDK's public surface.
+package: gen
+output: client.gen.go
+generate:
+  models: true
+output-options:
+  name-normalizer: "ToCamelCaseWithInitialisms"
