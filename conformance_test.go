@@ -229,4 +229,112 @@ func TestFacadeTypesConformToSpec(t *testing.T) {
 			UpdatedAt: at,
 		}, &gen.Organization{})
 	})
+
+	// Inbox request types. The facade carries UUID fields as strings; a UUID
+	// marshals to the same JSON string, so the wire shape is identical.
+	uuidStr := "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+	priority := int16(4)
+
+	t.Run("InboxMessageCreate", func(t *testing.T) {
+		roundTrip(t, "InboxMessageCreate", &InboxMessageCreate{
+			Target:           []ExternalID{{ExternalID: "u1"}},
+			Identifier:       ExternalID{ExternalID: "msg_1"},
+			Channel:          ChannelInbox,
+			SenderIdentityID: String(uuidStr),
+			CampaignID:       String(uuidStr),
+			BroadcastID:      String(uuidStr),
+			Content:          json.RawMessage(`{"title":"Hi"}`),
+			Data:             map[string]any{"k": "v"},
+			Tags:             []string{"welcome"},
+			Priority:         &priority,
+			Source:           String("crm"),
+			ScheduledAt:      &at,
+			ExpiresAt:        &at,
+		}, &gen.InboxMessageCreate{})
+	})
+
+	t.Run("OrganizationInboxMessageCreate", func(t *testing.T) {
+		roundTrip(t, "OrganizationInboxMessageCreate", &OrganizationInboxMessageCreate{
+			Target:           []ExternalID{{ExternalID: "o1"}},
+			Identifier:       ExternalID{ExternalID: "msg_1"},
+			Channel:          ChannelInbox,
+			SenderIdentityID: String(uuidStr),
+			CampaignID:       String(uuidStr),
+			BroadcastID:      String(uuidStr),
+			Content:          json.RawMessage(`{"title":"Hi"}`),
+			Data:             map[string]any{"k": "v"},
+			Tags:             []string{"welcome"},
+			Priority:         &priority,
+			Source:           String("crm"),
+			ScheduledAt:      &at,
+			ExpiresAt:        &at,
+		}, &gen.OrganizationInboxMessageCreate{})
+	})
+
+	t.Run("InboxMessageRef", func(t *testing.T) {
+		roundTrip(t, "InboxMessageRef", &InboxMessageRef{
+			Target:    []ExternalID{{ExternalID: "u1"}},
+			MessageID: uuidStr,
+		}, &gen.UserInboxMessageRef{})
+	})
+
+	t.Run("OrganizationInboxMessageRef", func(t *testing.T) {
+		roundTrip(t, "OrganizationInboxMessageRef", &OrganizationInboxMessageRef{
+			Target:    []ExternalID{{ExternalID: "o1"}},
+			MessageID: uuidStr,
+		}, &gen.OrganizationInboxMessageRef{})
+	})
+
+	// Inbox response types.
+	t.Run("InboxMessage", func(t *testing.T) {
+		roundTrip(t, "InboxMessage", &InboxMessage{
+			ID:               uuidStr,
+			ProjectID:        "4c9d3163-7b64-4f9e-9068-d2e4b96be56b",
+			UserID:           String("9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"),
+			ExternalID:       String("msg_1"),
+			Channel:          ChannelInbox,
+			SenderIdentityID: String(uuidStr),
+			CampaignID:       String(uuidStr),
+			BroadcastID:      String(uuidStr),
+			Content:          json.RawMessage(`{"title":"Hi"}`),
+			Data:             json.RawMessage(`{"k":"v"}`),
+			Tags:             []string{"welcome"},
+			Priority:         3,
+			Source:           String("crm"),
+			ScheduledAt:      at,
+			ExpiresAt:        &at,
+			ReadAt:           &at,
+			ArchivedAt:       &at,
+			SentAt:           &at,
+			CreatedAt:        at,
+			UpdatedAt:        at,
+		}, &gen.InboxMessage{})
+	})
+
+	t.Run("InboxMessageList", func(t *testing.T) {
+		roundTrip(t, "InboxMessageList", &InboxMessageList{
+			Results: []InboxMessage{{
+				ID:          uuidStr,
+				ProjectID:   "4c9d3163-7b64-4f9e-9068-d2e4b96be56b",
+				Channel:     ChannelInbox,
+				Content:     json.RawMessage(`{}`),
+				Data:        json.RawMessage(`{}`),
+				Tags:        []string{},
+				Priority:    3,
+				ScheduledAt: at,
+				CreatedAt:   at,
+				UpdatedAt:   at,
+			}},
+			Total:  1,
+			Limit:  20,
+			Offset: 0,
+		}, &gen.InboxMessageList{})
+	})
+
+	t.Run("InboxCount", func(t *testing.T) {
+		roundTrip(t, "InboxCount", &InboxCount{
+			Unread: 3,
+			Total:  10,
+		}, &gen.InboxCount{})
+	})
 }

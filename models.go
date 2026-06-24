@@ -1,6 +1,12 @@
 package lunogram
 
-import "time"
+import (
+	"encoding/json"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+)
 
 // ExternalID identifies a user or organization by an external system identifier.
 type ExternalID struct {
@@ -214,4 +220,255 @@ type ScheduledAccepted struct {
 	Name        string         `json:"name"`
 	ScheduledAt time.Time      `json:"scheduled_at"`
 	Data        map[string]any `json:"data,omitempty"`
+}
+
+// Channel is the delivery channel of an inbox message.
+type Channel string
+
+// Supported delivery channels.
+const (
+	ChannelEmail Channel = "email"
+	ChannelSMS   Channel = "sms"
+	ChannelPush  Channel = "push"
+	ChannelInbox Channel = "inbox"
+)
+
+// InboxStatus filters inbox messages by their read/archive state.
+type InboxStatus string
+
+// Inbox message statuses.
+const (
+	InboxStatusUnread   InboxStatus = "unread"
+	InboxStatusRead     InboxStatus = "read"
+	InboxStatusArchived InboxStatus = "archived"
+)
+
+// InboxMessageCreate creates a single inbox message for a user.
+type InboxMessageCreate struct {
+	// Target identifies the user the message is delivered to.
+	Target []ExternalID `json:"target"`
+
+	// Identifier is the external identifier of the message itself. It is
+	// required for idempotency and traceability back to the origin source.
+	Identifier ExternalID `json:"identifier"`
+
+	// Channel is the delivery channel (email, sms, push, inbox).
+	Channel Channel `json:"channel"`
+
+	// SenderIdentityID is required for email and sms messages. Push uses the
+	// project's push provider settings.
+	SenderIdentityID *string `json:"sender_identity_id,omitempty"`
+
+	// CampaignID associates the message with a campaign.
+	CampaignID *string `json:"campaign_id,omitempty"`
+
+	// BroadcastID associates the message with a broadcast.
+	BroadcastID *string `json:"broadcast_id,omitempty"`
+
+	// Content is the channel-specific payload content.
+	Content json.RawMessage `json:"content,omitempty"`
+
+	// Data holds arbitrary message attributes.
+	Data map[string]any `json:"data,omitempty"`
+
+	// Tags label the message for filtering.
+	Tags []string `json:"tags,omitempty"`
+
+	// Priority is a value from 1 to 5. Defaults to 3 when omitted.
+	Priority *int16 `json:"priority,omitempty"`
+
+	// Source is an optional origin label for the message.
+	Source *string `json:"source,omitempty"`
+
+	// ScheduledAt is when the message should be delivered.
+	ScheduledAt *time.Time `json:"scheduled_at,omitempty"`
+
+	// ExpiresAt is when the message stops being visible.
+	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+}
+
+// OrganizationInboxMessageCreate creates a single inbox message for an organization.
+type OrganizationInboxMessageCreate struct {
+	// Target identifies the organization the message is delivered to.
+	Target []ExternalID `json:"target"`
+
+	// Identifier is the external identifier of the message itself. It is
+	// required for idempotency and traceability back to the origin source.
+	Identifier ExternalID `json:"identifier"`
+
+	// Channel is the delivery channel (email, sms, push, inbox).
+	Channel Channel `json:"channel"`
+
+	// SenderIdentityID is required for email and sms messages. Push uses the
+	// project's push provider settings.
+	SenderIdentityID *string `json:"sender_identity_id,omitempty"`
+
+	// CampaignID associates the message with a campaign.
+	CampaignID *string `json:"campaign_id,omitempty"`
+
+	// BroadcastID associates the message with a broadcast.
+	BroadcastID *string `json:"broadcast_id,omitempty"`
+
+	// Content is the channel-specific payload content.
+	Content json.RawMessage `json:"content,omitempty"`
+
+	// Data holds arbitrary message attributes.
+	Data map[string]any `json:"data,omitempty"`
+
+	// Tags label the message for filtering.
+	Tags []string `json:"tags,omitempty"`
+
+	// Priority is a value from 1 to 5. Defaults to 3 when omitted.
+	Priority *int16 `json:"priority,omitempty"`
+
+	// Source is an optional origin label for the message.
+	Source *string `json:"source,omitempty"`
+
+	// ScheduledAt is when the message should be delivered.
+	ScheduledAt *time.Time `json:"scheduled_at,omitempty"`
+
+	// ExpiresAt is when the message stops being visible.
+	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+}
+
+// InboxMessageRef references a single user inbox message to mark read or archived.
+type InboxMessageRef struct {
+	// Target identifies the user the message belongs to.
+	Target []ExternalID `json:"target"`
+
+	// MessageID is the UUID of the message to mark.
+	MessageID string `json:"message_id"`
+}
+
+// OrganizationInboxMessageRef references a single organization inbox message to
+// mark read or archived.
+type OrganizationInboxMessageRef struct {
+	// Target identifies the organization the message belongs to.
+	Target []ExternalID `json:"target"`
+
+	// MessageID is the UUID of the message to mark.
+	MessageID string `json:"message_id"`
+}
+
+// InboxQuery holds the filters for querying user or organization inbox messages.
+// Source, ExternalID, and Channel are required by the API; the remaining fields
+// are optional filters.
+type InboxQuery struct {
+	// Source of the target's external identifier (e.g. "default").
+	Source string
+
+	// ExternalID of the target whose inbox is queried.
+	ExternalID string
+
+	// Channel restricts the query to a single delivery channel. Required.
+	Channel Channel
+
+	// Status filters by read/archive state when set.
+	Status *InboxStatus
+
+	// Tags filters to messages carrying all of the given tags.
+	Tags []string
+
+	// MessageSource filters by the message's origin source label when set.
+	MessageSource *string
+
+	// Priority filters to messages with the given priority when set.
+	Priority *int
+
+	// Limit caps the number of messages returned (1–100, default 20).
+	Limit *int
+
+	// Offset skips the given number of messages for pagination.
+	Offset *int
+}
+
+// InboxCountQuery holds the filters for counting user or organization inbox
+// messages. All three fields are required by the API.
+type InboxCountQuery struct {
+	// Source of the target's external identifier (e.g. "default").
+	Source string
+
+	// ExternalID of the target whose inbox is counted.
+	ExternalID string
+
+	// Channel restricts the count to a single delivery channel.
+	Channel Channel
+}
+
+// values encodes the query as URL query parameters using the spec's parameter
+// names (source, external_id, channel, status, tags, message_source, priority,
+// limit, offset). Comma-separated tags are joined per the spec's tag filter.
+func (q *InboxQuery) values() url.Values {
+	v := url.Values{}
+	v.Set("source", q.Source)
+	v.Set("external_id", q.ExternalID)
+	v.Set("channel", string(q.Channel))
+	if q.Status != nil {
+		v.Set("status", string(*q.Status))
+	}
+	if len(q.Tags) > 0 {
+		v.Set("tags", strings.Join(q.Tags, ","))
+	}
+	if q.MessageSource != nil {
+		v.Set("message_source", *q.MessageSource)
+	}
+	if q.Priority != nil {
+		v.Set("priority", strconv.Itoa(*q.Priority))
+	}
+	if q.Limit != nil {
+		v.Set("limit", strconv.Itoa(*q.Limit))
+	}
+	if q.Offset != nil {
+		v.Set("offset", strconv.Itoa(*q.Offset))
+	}
+	return v
+}
+
+// values encodes the count query as URL query parameters using the spec's
+// parameter names (source, external_id, channel).
+func (q *InboxCountQuery) values() url.Values {
+	v := url.Values{}
+	v.Set("source", q.Source)
+	v.Set("external_id", q.ExternalID)
+	v.Set("channel", string(q.Channel))
+	return v
+}
+
+// InboxMessage is an inbox message as returned by the API.
+type InboxMessage struct {
+	ID               string          `json:"id"`
+	ProjectID        string          `json:"project_id"`
+	UserID           *string         `json:"user_id,omitempty"`
+	OrganizationID   *string         `json:"organization_id,omitempty"`
+	ExternalID       *string         `json:"external_id,omitempty"`
+	Channel          Channel         `json:"channel"`
+	SenderIdentityID *string         `json:"sender_identity_id,omitempty"`
+	CampaignID       *string         `json:"campaign_id,omitempty"`
+	BroadcastID      *string         `json:"broadcast_id,omitempty"`
+	Content          json.RawMessage `json:"content"`
+	Data             json.RawMessage `json:"data"`
+	Tags             []string        `json:"tags"`
+	Priority         int16           `json:"priority"`
+	Source           *string         `json:"source,omitempty"`
+	ScheduledAt      time.Time       `json:"scheduled_at"`
+	ExpiresAt        *time.Time      `json:"expires_at,omitempty"`
+	ReadAt           *time.Time      `json:"read_at,omitempty"`
+	ArchivedAt       *time.Time      `json:"archived_at,omitempty"`
+	SentAt           *time.Time      `json:"sent_at,omitempty"`
+	CreatedAt        time.Time       `json:"created_at"`
+	UpdatedAt        time.Time       `json:"updated_at"`
+}
+
+// InboxMessageList is a paginated list of inbox messages.
+type InboxMessageList struct {
+	Results []InboxMessage `json:"results"`
+	Total   int            `json:"total"`
+	Limit   int            `json:"limit"`
+	Offset  int            `json:"offset"`
+}
+
+// InboxCount holds unread and total visible inbox message counts.
+type InboxCount struct {
+	Unread int `json:"unread"`
+	Total  int `json:"total"`
 }
