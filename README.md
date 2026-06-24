@@ -298,6 +298,46 @@ lunogram.ExternalID{
 }
 ```
 
+## Building integration modules
+
+Beyond the API client, this SDK also exposes the authoring contract for
+**Lunogram integration modules** — WebAssembly plugins the platform loads to
+deliver messages (email, SMS, push, inbox) or run actions. Modules are
+compiled to WASM and export a `manifest` function describing their metadata
+and capabilities.
+
+The contract lives under `github.com/lunogram/go-sdk/module`:
+
+| Package | Import path | Purpose |
+| --- | --- | --- |
+| `module` | `github.com/lunogram/go-sdk/module` | Manifest, metadata, config JSON Schema, lifecycle types |
+| `provider` | `github.com/lunogram/go-sdk/module/provider` | Delivery-provider capability (channels, payloads, webhooks, rate limits) |
+| `action` | `github.com/lunogram/go-sdk/module/action` | Callable action capability |
+
+```go
+import (
+	"github.com/lunogram/go-sdk/module"
+	"github.com/lunogram/go-sdk/module/provider"
+)
+
+func manifest() module.IntegrationManifest {
+	return module.IntegrationManifest{
+		APIVersion: "v1",
+		Metadata: module.Metadata{
+			ID:    "acme",
+			Title: "Acme",
+		},
+		Version: "1.0.0",
+		Capabilities: []module.Capability{
+			{Type: "provider", Version: "v1", Spec: providerSpec()},
+		},
+	}
+}
+```
+
+This surface depends only on the standard library and `google/uuid`, so it
+stays light enough to compile to WASM with TinyGo.
+
 ## License
 
 See [LICENSE](LICENSE) for details.

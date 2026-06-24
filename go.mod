@@ -2,7 +2,10 @@ module github.com/lunogram/go-sdk
 
 go 1.23.0
 
-require github.com/stretchr/testify v1.11.1
+require (
+	github.com/google/uuid v1.6.0
+	github.com/stretchr/testify v1.11.1
+)
 
 tool github.com/golangci/golangci-lint/cmd/golangci-lint
 
