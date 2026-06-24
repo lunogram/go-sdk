@@ -7,13 +7,13 @@ it via `make generate` (`go generate ./...`). Do not hand-edit either file.
 | Field       | Value                                |
 | ----------- | ------------------------------------ |
 | Source repo | https://github.com/lunogram/platform |
-| Pinned tag  | `v0.1.0-rc.0`                        |
+| Pinned tag  | `v0.1.0-rc.1`                        |
 | Spec asset  | `client.yaml`                        |
 
 Release asset URL used by `spec-sync.yml` to re-fetch:
 
 ```
-https://github.com/lunogram/platform/releases/download/v0.1.0-rc.0/client.yaml
+https://github.com/lunogram/platform/releases/download/v0.1.0-rc.1/client.yaml
 ```
 
 ## About the pin
