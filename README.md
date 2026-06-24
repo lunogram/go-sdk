@@ -2,7 +2,7 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/lunogram/go-sdk.svg)](https://pkg.go.dev/github.com/lunogram/go-sdk)
 
-Go client library for the [Lunogram](https://lunogram.com) Client API. Manage user profiles, organizations, events, and scheduled resources from any Go application.
+Go client library for the [Lunogram](https://lunogram.com) Client API. Manage user profiles, organizations, events, inbox messages, and scheduled resources from any Go application.
 
 ## Installation
 
@@ -216,6 +216,117 @@ err := client.PostOrganizationEvents(ctx, []lunogram.OrganizationEvent{
 			"plan":  "enterprise",
 			"seats": 100,
 		},
+	},
+})
+```
+
+## Inbox
+
+Inbox messages are delivered to users or organizations on a specific channel
+(`email`, `sms`, `push`, or `inbox`). Creating, reading, and archiving messages
+are processed asynchronously; querying and counting return immediately.
+
+### Create user inbox messages
+
+`Identifier` is the message's own external identifier, used for idempotency and
+traceability; `Target` identifies the recipient.
+
+```go
+err := client.PostUserInboxMessages(ctx, []lunogram.InboxMessageCreate{
+	{
+		Target:     []lunogram.ExternalID{{ExternalID: "user_123"}},
+		Identifier: lunogram.ExternalID{ExternalID: "msg_welcome_1"},
+		Channel:    lunogram.ChannelInbox,
+		Content:    json.RawMessage(`{"title": "Welcome!", "body": "Thanks for joining."}`),
+		Tags:       []string{"onboarding"},
+	},
+})
+```
+
+### Query the user inbox
+
+`Source`, `ExternalID`, and `Channel` are required; the remaining fields are
+optional filters.
+
+```go
+list, err := client.GetUserInbox(ctx, &lunogram.InboxQuery{
+	Source:     "default",
+	ExternalID: "user_123",
+	Channel:    lunogram.ChannelInbox,
+	Status:     &[]lunogram.InboxStatus{lunogram.InboxStatusUnread}[0],
+})
+for _, msg := range list.Results {
+	fmt.Println(msg.ID, msg.Priority)
+}
+```
+
+### Count user inbox messages
+
+```go
+count, err := client.GetUserInboxCount(ctx, &lunogram.InboxCountQuery{
+	Source:     "default",
+	ExternalID: "user_123",
+	Channel:    lunogram.ChannelInbox,
+})
+fmt.Printf("%d unread of %d total\n", count.Unread, count.Total)
+```
+
+### Mark user messages read or archived
+
+```go
+err := client.MarkUserInboxRead(ctx, []lunogram.InboxMessageRef{
+	{
+		Target:    []lunogram.ExternalID{{ExternalID: "user_123"}},
+		MessageID: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+	},
+})
+
+err = client.MarkUserInboxArchived(ctx, []lunogram.InboxMessageRef{
+	{
+		Target:    []lunogram.ExternalID{{ExternalID: "user_123"}},
+		MessageID: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+	},
+})
+```
+
+### Organization inbox
+
+The organization inbox mirrors the user inbox. Create, query, count, and mark
+messages with the organization-scoped methods:
+
+```go
+err := client.PostOrganizationInboxMessages(ctx, []lunogram.OrganizationInboxMessageCreate{
+	{
+		Target:     []lunogram.ExternalID{{ExternalID: "org_456"}},
+		Identifier: lunogram.ExternalID{ExternalID: "msg_renewal_1"},
+		Channel:    lunogram.ChannelInbox,
+		Content:    json.RawMessage(`{"title": "Contract renewal"}`),
+	},
+})
+
+list, err := client.GetOrganizationInbox(ctx, &lunogram.InboxQuery{
+	Source:     "default",
+	ExternalID: "org_456",
+	Channel:    lunogram.ChannelInbox,
+})
+
+count, err := client.GetOrganizationInboxCount(ctx, &lunogram.InboxCountQuery{
+	Source:     "default",
+	ExternalID: "org_456",
+	Channel:    lunogram.ChannelInbox,
+})
+
+err = client.MarkOrganizationInboxRead(ctx, []lunogram.OrganizationInboxMessageRef{
+	{
+		Target:    []lunogram.ExternalID{{ExternalID: "org_456"}},
+		MessageID: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+	},
+})
+
+err = client.MarkOrganizationInboxArchived(ctx, []lunogram.OrganizationInboxMessageRef{
+	{
+		Target:    []lunogram.ExternalID{{ExternalID: "org_456"}},
+		MessageID: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
 	},
 })
 ```
