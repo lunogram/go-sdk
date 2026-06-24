@@ -2,13 +2,13 @@ name: Spec Sync
 
 # Bump bot for the vendored OpenAPI spec.
 #
-# Re-fetches spec/client.yaml from the pinned ref recorded in spec/SOURCE.md,
+# Re-fetches spec/client.yaml from the pinned release recorded in spec/SOURCE.md,
 # regenerates the low-level layer (gen/), and — if anything changed — opens a
 # PR. This keeps the SDK in step with the platform spec without a manual fetch.
 #
 # Note: this syncs *at the current pin*. Bumping the pin itself (e.g. to a new
-# release tag) is a manual edit to spec/SOURCE.md (its raw URL is re-read from
-# that file each run, so a bumped pin is picked up automatically).
+# release tag) is a manual edit to spec/SOURCE.md (its release asset URL is
+# re-read from that file each run, so a bumped pin is picked up automatically).
 
 on:
   schedule:
@@ -31,15 +31,15 @@ jobs:
         with:
           go-version: "1.25"
 
-      # The raw URL (repo + spec path + pinned ref) is single-sourced in
-      # spec/SOURCE.md; read it from the fenced ```...``` block there so the pin
-      # only ever lives in one place.
+      # The release asset URL (repo + pinned tag + asset name) is single-sourced
+      # in spec/SOURCE.md; read it from the fenced ```...``` block there so the
+      # pin only ever lives in one place.
       - name: Resolve spec URL from SOURCE.md
         id: source
         run: |
-          url="$(grep -Eo 'https://raw\.githubusercontent\.com/[^ )]+resources\.yml' spec/SOURCE.md | head -n1)"
+          url="$(grep -Eo 'https://github\.com/lunogram/platform/releases/download/[^ )]+/client\.yaml' spec/SOURCE.md | head -n1)"
           if [ -z "$url" ]; then
-            echo "::error::Could not find the raw spec URL in spec/SOURCE.md"
+            echo "::error::Could not find the release asset URL in spec/SOURCE.md"
             exit 1
           fi
           echo "Spec URL: $url"
@@ -68,11 +68,11 @@ jobs:
           body: |
             Automated spec sync.
 
-            Re-fetched `spec/client.yaml` from the pinned ref in `spec/SOURCE.md`
-            and regenerated `gen/` via `go generate ./...`.
+            Re-fetched `spec/client.yaml` from the pinned release in
+            `spec/SOURCE.md` and regenerated `gen/` via `go generate ./...`.
 
             Review the diff and merge if the changes look correct. If the spec
-            should track a different ref, update `spec/SOURCE.md` first.
+            should track a different release, update `spec/SOURCE.md` first.
           labels: |
             dependencies
             automated
