@@ -472,3 +472,79 @@ type InboxCount struct {
 	Unread int `json:"unread"`
 	Total  int `json:"total"`
 }
+
+// DeviceOS is the operating system a registered device runs on.
+type DeviceOS string
+
+// Supported device operating systems.
+const (
+	DeviceOSWeb     DeviceOS = "web"
+	DeviceOSIOS     DeviceOS = "ios"
+	DeviceOSAndroid DeviceOS = "android"
+)
+
+// DeviceKeys holds the Web Push subscription keys.
+type DeviceKeys struct {
+	P256dh string `json:"p256dh"`
+	Auth   string `json:"auth"`
+}
+
+// DeviceConfig is the transport configuration for a device's push subscription.
+type DeviceConfig struct {
+	// Token is the device token for FCM or APNs.
+	Token *string `json:"token,omitempty"`
+
+	// Endpoint is the Web Push subscription endpoint URL.
+	Endpoint *string `json:"endpoint,omitempty"`
+
+	// ExpirationTime is when the subscription expires, if known.
+	ExpirationTime *time.Time `json:"expiration_time,omitempty"`
+
+	// Keys holds the Web Push subscription keys.
+	Keys *DeviceKeys `json:"keys,omitempty"`
+}
+
+// DeviceRegistration registers or updates a device's push subscription for a user.
+type DeviceRegistration struct {
+	// Identifier targets the user the device belongs to.
+	Identifier []ExternalID `json:"identifier"`
+
+	// DeviceID is the caller's stable identifier for the device.
+	DeviceID string `json:"device_id"`
+
+	// Config is the device's push transport configuration.
+	Config DeviceConfig `json:"config"`
+
+	// OS is the device operating system (web, ios, android).
+	OS *DeviceOS `json:"os,omitempty"`
+
+	// OSVersion is the device operating system version.
+	OSVersion *string `json:"os_version,omitempty"`
+
+	// Model is the device model.
+	Model *string `json:"model,omitempty"`
+
+	// AppVersion is the version of the app the device runs.
+	AppVersion *string `json:"app_version,omitempty"`
+
+	// Data holds arbitrary device attributes.
+	Data json.RawMessage `json:"data,omitempty"`
+}
+
+// VapidPublicKey is the project's VAPID public key for Web Push.
+type VapidPublicKey struct {
+	PublicKey string `json:"public_key"`
+}
+
+// CreateSessionRequest mints a session token for an end user.
+type CreateSessionRequest struct {
+	// UserID is the end user's external identifier (the session subject).
+	UserID string `json:"user_id"`
+}
+
+// SessionToken is a minted session token: a short-lived bearer token for the
+// Client API whose permissions are defined by the session auth method (policy).
+type SessionToken struct {
+	Token     string    `json:"token"`
+	ExpiresAt time.Time `json:"expires_at"`
+}

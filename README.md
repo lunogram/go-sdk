@@ -331,6 +331,43 @@ err = client.MarkOrganizationInboxArchived(ctx, []lunogram.OrganizationInboxMess
 })
 ```
 
+## Devices and push
+
+Register a device's push subscription for a user, and fetch the project's VAPID
+public key for Web Push:
+
+```go
+os := lunogram.DeviceOSWeb
+err := client.RegisterDevice(ctx, &lunogram.DeviceRegistration{
+	Identifier: []lunogram.ExternalID{{ExternalID: "user_123"}},
+	DeviceID:   "user_123_web",
+	OS:         &os,
+	Config: lunogram.DeviceConfig{
+		Endpoint: lunogram.String("https://push.example.com/subscription"),
+		Keys: &lunogram.DeviceKeys{
+			P256dh: "BKey-p256dh-value",
+			Auth:   "auth-secret",
+		},
+	},
+})
+
+key, err := client.GetVapidPublicKey(ctx)
+// key.PublicKey is the project's VAPID public key
+```
+
+## Sessions
+
+Mint a short-lived session token for an end user, server-side, so the client can
+call the Client API directly. The session's permissions are defined by the
+session auth method (policy) identified by `authMethodID`:
+
+```go
+token, err := client.CreateSession(ctx, "auth-method-uuid", &lunogram.CreateSessionRequest{
+	UserID: "user_123",
+})
+// token.Token is a bearer token for the Client API; token.ExpiresAt is its expiry
+```
+
 ## Scheduled resources
 
 Scheduled resources trigger journey entrance recalculation at a specific time or on a recurring interval.
