@@ -337,4 +337,43 @@ func TestFacadeTypesConformToSpec(t *testing.T) {
 			Total:  10,
 		}, &gen.InboxCount{})
 	})
+
+	// Device, push and session types.
+	t.Run("DeviceRegistration", func(t *testing.T) {
+		os := DeviceOSWeb
+		roundTrip(t, "DeviceRegistration", &DeviceRegistration{
+			Identifier: []ExternalID{{ExternalID: "u1"}},
+			DeviceID:   "device_1",
+			Config: DeviceConfig{
+				Token:          String("fcm-token"),
+				Endpoint:       String("https://push.example.com/sub"),
+				ExpirationTime: &at,
+				Keys:           &DeviceKeys{P256dh: "p256", Auth: "auth"},
+			},
+			OS:         &os,
+			OSVersion:  String("17.0"),
+			Model:      String("Pixel"),
+			AppVersion: String("1.2.3"),
+			Data:       json.RawMessage(`{"channel":"beta"}`),
+		}, &gen.DeviceRegistration{})
+	})
+
+	t.Run("VapidPublicKey", func(t *testing.T) {
+		roundTrip(t, "VapidPublicKey", &VapidPublicKey{
+			PublicKey: "BPublicKeyValue",
+		}, &gen.VapidPublicKey{})
+	})
+
+	t.Run("CreateSessionRequest", func(t *testing.T) {
+		roundTrip(t, "CreateSessionRequest", &CreateSessionRequest{
+			UserID: "user_12345",
+		}, &gen.CreateSession{})
+	})
+
+	t.Run("SessionToken", func(t *testing.T) {
+		roundTrip(t, "SessionToken", &SessionToken{
+			Token:     "signed.session.token",
+			ExpiresAt: at,
+		}, &gen.SessionToken{})
+	})
 }
