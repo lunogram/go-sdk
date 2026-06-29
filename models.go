@@ -156,6 +156,11 @@ type OrganizationEvent struct {
 
 // UpsertUserScheduledRequest creates or updates a scheduled resource for a user.
 type UpsertUserScheduledRequest struct {
+	// ID of an existing schedule assignment to update in place. Omit to create a
+	// new assignment; the same name may be scheduled multiple times. The id is
+	// returned in the response.
+	ID *string `json:"id,omitempty"`
+
 	// Name of the scheduled resource (e.g. "renewal_date").
 	Name string `json:"name"`
 
@@ -175,10 +180,16 @@ type UpsertUserScheduledRequest struct {
 	Data map[string]any `json:"data,omitempty"`
 }
 
-// DeleteUserScheduledRequest deletes all scheduled instances for a user with the given name.
+// DeleteUserScheduledRequest deletes scheduled instances for a user. Provide ID
+// to delete a single assignment, or Name to delete every assignment with that
+// name. Identifier is required.
 type DeleteUserScheduledRequest struct {
-	// Name of the scheduled resource to delete.
-	Name string `json:"name"`
+	// ID of a single schedule assignment to delete. When set, only that instance
+	// is removed; otherwise every assignment matching Name is deleted.
+	ID *string `json:"id,omitempty"`
+
+	// Name of the scheduled resource to delete (ignored when ID is set).
+	Name string `json:"name,omitempty"`
 
 	// Identifier targets a specific user.
 	Identifier []ExternalID `json:"identifier,omitempty"`
@@ -186,6 +197,11 @@ type DeleteUserScheduledRequest struct {
 
 // UpsertOrganizationScheduledRequest creates or updates a scheduled resource for an organization.
 type UpsertOrganizationScheduledRequest struct {
+	// ID of an existing schedule assignment to update in place. Omit to create a
+	// new assignment; the same name may be scheduled multiple times. The id is
+	// returned in the response.
+	ID *string `json:"id,omitempty"`
+
 	// Name of the scheduled resource (e.g. "contract_renewal").
 	Name string `json:"name"`
 
@@ -205,10 +221,16 @@ type UpsertOrganizationScheduledRequest struct {
 	Data map[string]any `json:"data,omitempty"`
 }
 
-// DeleteOrganizationScheduledRequest deletes all scheduled instances for an organization with the given name.
+// DeleteOrganizationScheduledRequest deletes scheduled instances for an
+// organization. Provide ID to delete a single assignment, or Name to delete
+// every assignment with that name. Identifier is required.
 type DeleteOrganizationScheduledRequest struct {
-	// Name of the scheduled resource to delete.
-	Name string `json:"name"`
+	// ID of a single schedule assignment to delete. When set, only that instance
+	// is removed; otherwise every assignment matching Name is deleted.
+	ID *string `json:"id,omitempty"`
+
+	// Name of the scheduled resource to delete (ignored when ID is set).
+	Name string `json:"name,omitempty"`
 
 	// Identifier targets a specific organization.
 	Identifier []ExternalID `json:"identifier"`

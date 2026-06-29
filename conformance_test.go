@@ -141,6 +141,7 @@ func TestFacadeTypesConformToSpec(t *testing.T) {
 
 	t.Run("UpsertUserScheduledRequest", func(t *testing.T) {
 		roundTrip(t, "UpsertUserScheduledRequest", &UpsertUserScheduledRequest{
+			ID:          String("a1b2c3d4-e5f6-7890-abcd-ef1234567890"),
 			Name:        "renewal_date",
 			Identifier:  []ExternalID{{ExternalID: "u1"}},
 			ScheduledAt: &at,
@@ -150,7 +151,7 @@ func TestFacadeTypesConformToSpec(t *testing.T) {
 
 	t.Run("DeleteUserScheduledRequest", func(t *testing.T) {
 		roundTrip(t, "DeleteUserScheduledRequest", &DeleteUserScheduledRequest{
-			Name:       "renewal_date",
+			ID:         String("a1b2c3d4-e5f6-7890-abcd-ef1234567890"),
 			Identifier: []ExternalID{{ExternalID: "u1"}},
 		}, &gen.DeleteUserScheduledRequest{})
 	})
