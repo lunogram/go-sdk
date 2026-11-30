@@ -14,13 +14,22 @@ Requires **Go 1.22** or later.
 
 ## Project scoping
 
-Every Client API request is scoped to a single Lunogram project. You supply the
-project ID (a UUID) once, when constructing the client, and the SDK injects it
-into every request path automatically — you never pass it per call. Requests are
-issued under `/api/client/projects/{projectID}/...`.
+Every Client API request is scoped to a single Lunogram project and issued under
+`/api/client/projects/{projectID}/...`. An API key belongs to exactly one
+project, so by default the SDK looks that project up from the key on the first
+request and caches it for the client's lifetime. A failed lookup is not cached;
+the next request retries it.
 
-`NewClient` validates the project ID and returns an error if it is empty or not
-a valid UUID.
+Pass `WithProjectID` to skip the lookup request, or when authenticating with a
+credential other than an API key (only API keys can look up their own project).
+`NewClient` returns an error if the project ID is not a valid UUID.
+
+```go
+client, err := lunogram.NewClient(apiKey, lunogram.WithProjectID("your-project-id"))
+
+// The project the client is scoped to, looked up if needed.
+projectID, err := client.ProjectID(ctx)
+```
 
 ## Quick start
 
@@ -36,8 +45,7 @@ import (
 )
 
 func main() {
-	// The project ID (a UUID) scopes every request. It is required.
-	client, err := lunogram.NewClient("your-api-key", "your-project-id")
+	client, err := lunogram.NewClient("your-api-key")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -62,21 +70,21 @@ func main() {
 
 ## Client options
 
-All options are passed after the required `apiKey` and `projectID` arguments,
-and `NewClient` returns `(*Client, error)`.
+All options are passed after the required `apiKey` argument, and `NewClient`
+returns `(*Client, error)`.
 
 ```go
 // Custom base URL (e.g. for self-hosted or staging environments)
-client, err := lunogram.NewClient(apiKey, projectID, lunogram.WithBaseURL("https://outreach.internal"))
+client, err := lunogram.NewClient(apiKey, lunogram.WithBaseURL("https://outreach.internal"))
 
 // Custom HTTP client
-client, err := lunogram.NewClient(apiKey, projectID, lunogram.WithHTTPClient(&http.Client{
+client, err := lunogram.NewClient(apiKey, lunogram.WithHTTPClient(&http.Client{
 	Timeout:   10 * time.Second,
 	Transport: myTransport,
 }))
 
 // Custom timeout (applies to the default HTTP client)
-client, err := lunogram.NewClient(apiKey, projectID, lunogram.WithTimeout(10*time.Second))
+client, err := lunogram.NewClient(apiKey, lunogram.WithTimeout(10*time.Second))
 ```
 
 ## Users
